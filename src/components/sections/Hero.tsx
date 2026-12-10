@@ -15,6 +15,13 @@ import {
 import { useScrollTo } from '@/hooks';
 import { useTranslations } from '@/hooks/useTranslations';
 
+// Visual size of each dither block in CSS pixels (device-independent target)
+const DITHER_BLOCK_CSS_PX = 2.1;
+// CSS scale applied to the shader canvas for framing (shifts subject off-center)
+const SHADER_FRAME_SCALE = 1;
+// Horizontal offset to shift the video subject away from the text
+const SHADER_FRAME_OFFSET_X = '0%';
+
 export default function Hero() {
   const t = useTranslations();
   const ref = useRef<HTMLDivElement>(null);
@@ -27,20 +34,28 @@ export default function Hero() {
   const opacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
   const scale = useTransform(scrollYProgress, [0, 0.5], [1, 0.95]);
 
+  // Compensate pixelSize so dither blocks look the same size regardless of monitor DPR.
+  // The shader renders at physical resolution (canvas px = CSS px × DPR), so we scale up
+  // pixelSize by DPR. We also divide by SHADER_FRAME_SCALE because the CSS transform
+  // visually enlarges the canvas after rendering.
+  const dpr = typeof window !== 'undefined' ? Math.min(window.devicePixelRatio, 2) : 1;
+  const ditherPixelSize = (DITHER_BLOCK_CSS_PX * dpr) / SHADER_FRAME_SCALE;
+
   return (
     <section
       ref={ref}
       className="relative min-h-170 md:min-h-screen flex items-center justify-center overflow-hidden"
     >
-      {/* Video background - scaled and shifted right so center element doesn't overlap text */}
+      {/* Video background - scaled and shifted right so subject doesn't overlap text */}
       <Shader
-        className="absolute inset-0 w-full h-full object-cover scale-[1.3] translate-x-[15%] origin-center"
+        className="absolute inset-0 w-full h-full object-cover origin-center"
+        style={{ transform: `translateX(${SHADER_FRAME_OFFSET_X}) scale(${SHADER_FRAME_SCALE})` }}
         disableTelemetry={true}
       >
         <Dither
           colorA="#022c22"
           colorB="#10b981"
-          pixelSize={3.5}
+          pixelSize={ditherPixelSize}
           threshold={0.5}
         >
           <Plasma
