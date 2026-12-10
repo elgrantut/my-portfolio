@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Script from 'next/script';
 import { Inter, Space_Grotesk } from 'next/font/google';
 import './globals.css';
 import { ThemeProvider } from '@/context/ThemeContext';
@@ -98,6 +99,8 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const cfAnalyticsToken = process.env.CF_ANALYTICS_TOKEN;
+
   return (
     <html lang="en" suppressHydrationWarning>
       <body
@@ -108,6 +111,13 @@ export default function RootLayout({
             <div className="grain-overlay" />
             <Header />
             {children}
+            {cfAnalyticsToken && (
+              <Script
+                src="https://static.cloudflareinsights.com/beacon.min.js"
+                data-cf-beacon={`{"token": "${cfAnalyticsToken}"}`}
+                strategy="afterInteractive"
+              />
+            )}
             <Toaster position="top-right" richColors />
           </ThemeProvider>
         </LanguageProvider>
